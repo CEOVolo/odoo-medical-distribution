@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_medical" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.medical</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='stock']" position="inside">
+                <block title="Medical Stock" name="medical_stock">
+                    <setting string="Quality Officer"
+                             help="Receives tasks for temperature deviations, expiring documents and recalls.">
+                        <field name="med_quality_user_id"/>
+                    </setting>
+                    <setting string="Default Min. Residual Shelf Life, %"
+                             help="Filled into new orders; 0 disables the check.">
+                        <field name="med_default_residual_pct"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

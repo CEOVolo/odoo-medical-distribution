@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="dn_letter_request_wizard_form" model="ir.ui.view">
+        <field name="name">dn.letter.request.wizard.form</field>
+        <field name="model">dn.letter.request.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Request Manufacturer Letter">
+                <p class="text-muted">One letter per manufacturer: a request to authorize taking part in the tender. The
+                    requester gets an activity; the opportunity shows a warning until the letter is received.</p>
+                <group>
+                    <field name="lead_id" readonly="1"/>
+                    <field name="manufacturer_ids" widget="many2many_tags"/>
+                    <field name="user_id"/>
+                    <field name="note"/>
+                </group>
+                <footer>
+                    <button name="action_request" type="object" string="Request" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

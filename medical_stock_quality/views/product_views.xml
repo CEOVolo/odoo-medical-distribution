@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_medical" model="ir.ui.view">
+        <field name="name">product.template.form.medical</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Medical Product" name="medical">
+                    <group>
+                        <group string="Device">
+                            <field name="med_kind"/>
+                            <field name="med_risk_class"/>
+                            <field name="med_sterile"/>
+                            <field name="med_manufacturer_id"/>
+                            <field name="med_country_id"/>
+                        </group>
+                        <group string="Storage">
+                            <label for="med_temp_min" string="Temperature, °C"/>
+                            <div class="o_row">
+                                <span>from</span><field name="med_temp_min" nolabel="1"/>
+                                <span>to</span><field name="med_temp_max" nolabel="1"/>
+                            </div>
+                            <field name="med_humidity_max"/>
+                            <field name="med_protect_light"/>
+                            <field name="med_flammable"/>
+                            <field name="med_cold_chain" readonly="1"/>
+                            <field name="med_storage_summary" readonly="1"/>
+                            <field name="med_min_residual_pct"/>
+                        </group>
+                    </group>
+                    <separator string="Product Documents"/>
+                    <field name="med_document_ids" nolabel="1"
+                           context="{'default_product_tmpl_id': id}">
+                        <list decoration-danger="state == 'expired'" decoration-warning="state == 'expiring'">
+                            <field name="doc_type"/>
+                            <field name="name"/>
+                            <field name="issuer" optional="show"/>
+                            <field name="date_issue" optional="hide"/>
+                            <field name="date_expiry"/>
+                            <field name="state" widget="badge" decoration-success="state == 'valid'"
+                                   decoration-warning="state == 'expiring'" decoration-danger="state == 'expired'"/>
+                            <field name="file" widget="binary" filename="file_name" optional="show"/>
+                            <field name="file_name" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_search_medical" model="ir.ui.view">
+        <field name="name">product.template.search.medical</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_to_sell']" position="before">
+                <filter name="med_cold_chain" string="Cold Chain" domain="[('med_cold_chain', '=', True)]"/>
+                <filter name="med_docs_problem" string="Documents expiring / expired"
+                        domain="[('med_document_state', 'in', ('expiring', 'expired'))]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

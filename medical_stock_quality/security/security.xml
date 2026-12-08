@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_med_quality" model="res.groups">
+        <field name="name">Medical Stock: Quality Officer</field>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+        <field name="comment">Product documents, temperature log, lot recalls, storage zones.</field>
+    </record>
+    <!-- the administrator can do everything -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_med_quality'))]"/>
+    </record>
+</odoo>

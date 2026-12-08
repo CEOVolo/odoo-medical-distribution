@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_dn_root" name="Network" sequence="35"
+              web_icon="distribution_network,static/description/icon.svg"
+              groups="distribution_network.group_dn_user"/>
+    <menuitem id="menu_dn_dealers_root" name="Dealers" parent="menu_dn_root" sequence="10"/>
+    <menuitem id="menu_dn_dealers" name="Dealers" parent="menu_dn_dealers_root" action="action_dn_dealers" sequence="10"/>
+    <menuitem id="menu_dn_plans" name="Dealer Plans" parent="menu_dn_dealers_root" action="action_dn_plans" sequence="20"/>
+    <menuitem id="menu_dn_orders" name="Dealer Orders" parent="menu_dn_dealers_root" action="action_dn_dealer_orders"
+              sequence="30"/>
+    <menuitem id="menu_dn_consignment" name="Consignment" parent="menu_dn_dealers_root" action="action_dn_consignment"
+              sequence="40"/>
+    <menuitem id="menu_dn_makers_root" name="Manufacturers" parent="menu_dn_root" sequence="20"/>
+    <menuitem id="menu_dn_agreements" name="Manufacturer Agreements" parent="menu_dn_makers_root"
+              action="action_dn_agreements" sequence="10"/>
+    <menuitem id="menu_dn_letters" name="Authorization Letters" parent="menu_dn_makers_root" action="action_dn_letters"
+              sequence="20"/>
+    <menuitem id="menu_dn_config" name="Configuration" parent="menu_dn_root" sequence="90"
+              groups="distribution_network.group_dn_manager"/>
+    <menuitem id="menu_dn_tiers" name="Dealer Tiers" parent="menu_dn_config" action="action_dn_tiers" sequence="10"/>
+</odoo>

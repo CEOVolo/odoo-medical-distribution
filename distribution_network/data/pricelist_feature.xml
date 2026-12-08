@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dealer tier pricelists only apply when the "Pricelists" feature is enabled in Odoo: without it a dealer's
+         quotation silently takes the full sales price. Enable it the same way as the checkbox in Sales settings,
+         through a function rather than a base.group_user record: that record is noupdate, so a module update
+         would skip it. -->
+    <function model="dn.dealer.tier" name="_dn_enable_pricelists"/>
+</odoo>

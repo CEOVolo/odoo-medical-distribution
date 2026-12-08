@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_quant_list_expiry" model="ir.ui.view">
+        <field name="name">stock.quant.list.expiry</field>
+        <field name="model">stock.quant</field>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Expiry Dates" create="0" edit="0" default_order="expiration_date"
+                  decoration-danger="med_residual_days &lt; 0" decoration-warning="med_residual_days &gt;= 0 and med_residual_days &lt;= 90">
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="location_id"/>
+                <field name="expiration_date" options="{'show_time': false}"/>
+                <field name="med_residual_days"/>
+                <field name="med_residual_pct" widget="progressbar"/>
+                <field name="quantity" sum="Total"/>
+                <field name="reserved_quantity" optional="show"/>
+                <field name="product_uom_id" groups="uom.group_uom" optional="hide"/>
+                <field name="value" sum="Total" optional="show"/>
+                <field name="med_storage_summary" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="stock_quant_search_expiry" model="ir.ui.view">
+        <field name="name">stock.quant.search.expiry</field>
+        <field name="model">stock.quant</field>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="inherit_id" ref="stock.quant_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="med_expired" string="Expired"
+                        domain="[('expiration_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="med_3m" string="Expires within 3 months"
+                        domain="[('expiration_date', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                 ('expiration_date', '&lt;', (context_today() + relativedelta(months=3)).strftime('%Y-%m-%d'))]"/>
+                <filter name="med_3_6m" string="3–6 months"
+                        domain="[('expiration_date', '&gt;=', (context_today() + relativedelta(months=3)).strftime('%Y-%m-%d')),
+                                 ('expiration_date', '&lt;', (context_today() + relativedelta(months=6)).strftime('%Y-%m-%d'))]"/>
+                <filter name="med_6_12m" string="6–12 months"
+                        domain="[('expiration_date', '&gt;=', (context_today() + relativedelta(months=6)).strftime('%Y-%m-%d')),
+                                 ('expiration_date', '&lt;', (context_today() + relativedelta(months=12)).strftime('%Y-%m-%d'))]"/>
+                <filter name="med_12m" string="Over 12 months"
+                        domain="[('expiration_date', '&gt;=', (context_today() + relativedelta(months=12)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="med_group_month" string="Expiry Month"
+                        context="{'group_by': 'expiration_date:month'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_med_expiry" model="ir.actions.act_window">
+        <field name="name">Expiry Dates</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="view_id" ref="stock_quant_list_expiry"/>
+        <field name="search_view_id" ref="stock_quant_search_expiry"/>
+        <field name="domain">[('location_id.usage', '=', 'internal'), ('lot_id.expiration_date', '!=', False)]</field>
+        <field name="context">{'search_default_med_3m': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No lots with an expiry date in this bucket</p>
+            <p>Stock by lot expiry date: expired, within 3 months, 3–6, 6–12 months and over a year.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="med_recall_list" model="ir.ui.view">
+        <field name="name">med.recall.list</field>
+        <field name="model">med.recall</field>
+        <field name="arch" type="xml">
+            <list string="Lot Recalls">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="initiator"/>
+                <field name="customer_count"/>
+                <field name="qty_delivered"/>
+                <field name="qty_quarantined"/>
+                <field name="state" widget="badge" decoration-danger="state == 'draft'"
+                       decoration-warning="state == 'notified'" decoration-success="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="med_recall_form" model="ir.ui.view">
+        <field name="name">med.recall.form</field>
+        <field name="model">med.recall</field>
+        <field name="arch" type="xml">
+            <form string="Lot Recall">
+                <header>
+                    <button name="action_mark_notified" type="object" string="Customers Notified"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_close" type="object" string="Close" invisible="state == 'closed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="lot_id" readonly="1"/>
+                            <field name="product_id"/>
+                            <field name="initiator"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="customer_count"/>
+                            <field name="qty_delivered"/>
+                            <field name="qty_quarantined"/>
+                        </group>
+                    </group>
+                    <field name="reason" placeholder="Recall reason"/>
+                    <separator string="Customers who received the lot"/>
+                    <field name="line_ids" nolabel="1">
+                        <list editable="bottom" create="0">
+                            <field name="partner_id" readonly="1"/>
+                            <field name="sale_order_id" readonly="1"/>
+                            <field name="picking_id" readonly="1"/>
+                            <field name="date_done" readonly="1"/>
+                            <field name="qty" readonly="1" sum="Total"/>
+                            <field name="user_id" readonly="1"/>
+                            <field name="notified"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="med_recall_wizard_form" model="ir.ui.view">
+        <field name="name">med.recall.wizard.form</field>
+        <field name="model">med.recall.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Recall Lot">
+                <p class="text-muted">The system will find all deliveries of this lot and the customers who received them, move the remaining
+                    warehouse stock to quarantine and create tasks for salespeople to notify the customers.</p>
+                <group>
+                    <field name="lot_id" readonly="1"/>
+                    <field name="initiator"/>
+                    <field name="reason" placeholder="E.g. manufacturer recalls the lot: sterility non-conformity"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Recall" class="btn-danger"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_med_recall" model="ir.actions.act_window">
+        <field name="name">Lot Recalls</field>
+        <field name="res_model">med.recall</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No recalls</p>
+            <p>Recall a lot with the button on the lot form: the system finds the customers who received it and moves
+               the remaining stock to quarantine.</p>
+        </field>
+    </record>
+</odoo>

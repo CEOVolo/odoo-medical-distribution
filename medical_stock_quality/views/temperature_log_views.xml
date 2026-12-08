@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="med_temperature_log_list" model="ir.ui.view">
+        <field name="name">med.temperature.log.list</field>
+        <field name="model">med.temperature.log</field>
+        <field name="arch" type="xml">
+            <list string="Temperature Log" editable="top" decoration-danger="out_of_range">
+                <field name="date"/>
+                <field name="location_id" options="{'no_create': True}" width="240px"/>
+                <field name="temperature"/>
+                <!-- hide zero in saved rows, but keep the field in a new row, otherwise humidity cannot be entered -->
+                <field name="humidity" optional="show" invisible="id and not humidity"/>
+                <field name="norm" optional="show"/>
+                <field name="deviation" optional="show"/>
+                <field name="out_of_range" widget="boolean_toggle" readonly="1"/>
+                <field name="source" optional="hide"/>
+                <field name="user_id" optional="show"/>
+                <field name="note" optional="show"/>
+                <field name="activity_ids" widget="list_activity" optional="show" string="Tasks"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="med_temperature_log_form" model="ir.ui.view">
+        <field name="name">med.temperature.log.form</field>
+        <field name="model">med.temperature.log</field>
+        <field name="arch" type="xml">
+            <form string="Temperature Reading">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="location_id" options="{'no_create': True}"/>
+                            <field name="date"/>
+                            <field name="temperature"/>
+                            <field name="humidity"/>
+                        </group>
+                        <group>
+                            <field name="norm"/>
+                            <field name="deviation"/>
+                            <field name="out_of_range"/>
+                            <field name="source"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Note"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="med_temperature_log_graph" model="ir.ui.view">
+        <field name="name">med.temperature.log.graph</field>
+        <field name="model">med.temperature.log</field>
+        <field name="arch" type="xml">
+            <graph string="Zone Temperature" type="line" sample="0">
+                <field name="date" interval="day"/>
+                <field name="location_id"/>
+                <field name="temperature" type="measure" operator="max"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="med_temperature_log_search" model="ir.ui.view">
+        <field name="name">med.temperature.log.search</field>
+        <field name="model">med.temperature.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="location_id"/>
+                <filter name="out_of_range" string="Out of Range" domain="[('out_of_range', '=', True)]"/>
+                <filter name="last_7" string="Last 7 Days"
+                        domain="[('date', '&gt;=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter name="last_30" string="Last 30 Days"
+                        domain="[('date', '&gt;=', (context_today() - relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_location" string="Zone" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_med_temperature_log" model="ir.actions.act_window">
+        <field name="name">Temperature Log</field>
+        <field name="res_model">med.temperature.log</field>
+        <field name="view_mode">list,graph,form</field>
+        <field name="context">{'search_default_last_30': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No records yet</p>
+            <p>Temperature and humidity readings of storage zones, entered manually or from loggers. A reading outside
+               the zone norm immediately creates a task for the quality officer.</p>
+        </field>
+    </record>
+</odoo>

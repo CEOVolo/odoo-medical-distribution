@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_med_root" name="Quality and Expiry" parent="stock.menu_stock_root" sequence="4"/>
+    <menuitem id="menu_med_expiry" name="Expiry Dates" parent="menu_med_root" action="action_med_expiry"
+              sequence="10"/>
+    <menuitem id="menu_med_documents" name="Product Documents" parent="menu_med_root"
+              action="action_med_product_documents" sequence="20"/>
+    <menuitem id="menu_med_temperature" name="Temperature Log" parent="menu_med_root"
+              action="action_med_temperature_log" sequence="30"/>
+    <menuitem id="menu_med_zones" name="Storage Zones" parent="menu_med_root" action="action_med_zones"
+              sequence="40"/>
+    <menuitem id="menu_med_recall" name="Lot Recalls" parent="menu_med_root" action="action_med_recall"
+              sequence="50"/>
+
+    <!-- Separate app for the quality officer (the same reports are under “Quality and Expiry” in Inventory) -->
+    <menuitem id="menu_med_app_root" name="Quality" sequence="36"
+              web_icon="medical_stock_quality,static/description/icon.svg"
+              groups="medical_stock_quality.group_med_quality"/>
+    <menuitem id="menu_med_app_expiry" name="Expiry Dates" parent="menu_med_app_root"
+              action="action_med_expiry" sequence="10"/>
+    <menuitem id="menu_med_app_temperature" name="Temperature Log" parent="menu_med_app_root"
+              action="action_med_temperature_log" sequence="20"/>
+    <menuitem id="menu_med_app_documents" name="Product Documents" parent="menu_med_app_root"
+              action="action_med_product_documents" sequence="30"/>
+    <menuitem id="menu_med_app_recall" name="Lot Recalls" parent="menu_med_app_root"
+              action="action_med_recall" sequence="40"/>
+    <menuitem id="menu_med_app_zones" name="Storage Zones" parent="menu_med_app_root" action="action_med_zones"
+              sequence="50"/>
+</odoo>

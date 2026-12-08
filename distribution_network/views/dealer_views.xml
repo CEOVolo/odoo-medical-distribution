@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_form_dealer" model="ir.ui.view">
+        <field name="name">res.partner.form.dealer</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_dn_view_orders" type="object" class="oe_stat_button" icon="fa-handshake-o"
+                        invisible="not dn_is_dealer">
+                    <div class="o_stat_info">
+                        <field name="dn_sales_year" widget="monetary" class="o_stat_value"/>
+                        <span class="o_stat_text">Sales This Year</span>
+                    </div>
+                </button>
+                <button name="action_dn_view_consignment" type="object" class="oe_stat_button" icon="fa-cubes"
+                        invisible="not dn_consignment_location_id" string="Consignment"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Network" name="dealer_network">
+                    <group>
+                        <group>
+                            <field name="dn_is_dealer"/>
+                            <field name="dn_tier_id" invisible="not dn_is_dealer"/>
+                            <field name="dn_manager_id" invisible="not dn_is_dealer"/>
+                            <field name="dn_currency_id" invisible="1"/>
+                        </group>
+                        <group invisible="not dn_is_dealer">
+                            <field name="dn_region_ids" widget="many2many_tags"/>
+                            <field name="dn_consignment_location_id"/>
+                            <button name="action_dn_create_consignment" type="object" string="Create Consignment Location"
+                                    class="btn-link" invisible="dn_consignment_location_id"/>
+                        </group>
+                    </group>
+                    <field name="dn_plan_ids" invisible="not dn_is_dealer" context="{'default_dealer_id': id}">
+                        <list editable="bottom">
+                            <field name="year" options="{'enable_formatting': false}"/>
+                            <field name="quarter"/>
+                            <field name="amount_plan"/>
+                            <field name="amount_fact"/>
+                            <field name="percent" widget="progressbar"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_partner_list_dealers" model="ir.ui.view">
+        <field name="name">res.partner.list.dealers</field>
+        <field name="model">res.partner</field>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Dealers">
+                <field name="name"/>
+                <field name="dn_tier_id"/>
+                <field name="dn_region_ids" widget="many2many_tags"/>
+                <field name="city" optional="show"/>
+                <field name="dn_manager_id" optional="show"/>
+                <field name="dn_order_count" optional="show"/>
+                <field name="dn_sales_year" widget="monetary"/>
+                <field name="dn_currency_id" column_invisible="1"/>
+                <field name="property_product_pricelist" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dn_dealers" model="ir.actions.act_window">
+        <field name="name">Dealers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="res_partner_list_dealers"/>
+        <field name="domain">[('dn_is_dealer', '=', True)]</field>
+        <field name="context">{'default_dn_is_dealer': True, 'default_is_company': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first dealer</p>
+            <p>Network dealer: tier with a discount from the list price, regions, manager, sales plans, consignment location. Opportunities from its region show the “Region Dealer”.</p>
+        </field>
+    </record>
+
+    <record id="dn_tier_list" model="ir.ui.view">
+        <field name="name">dn.dealer.tier.list</field>
+        <field name="model">dn.dealer.tier</field>
+        <field name="arch" type="xml">
+            <list string="Dealer Tiers" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="discount"/>
+                <field name="pricelist_id"/>
+                <field name="dealer_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dn_tiers" model="ir.actions.act_window">
+        <field name="name">Dealer Tiers</field>
+        <field name="res_model">dn.dealer.tier</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create dealer tiers</p>
+            <p>For example “Partner”, “Silver”, “Gold”, each with its own discount from the list price; the tier pricelist is maintained automatically.</p>
+        </field>
+    </record>
+
+    <record id="dn_plan_list" model="ir.ui.view">
+        <field name="name">dn.dealer.plan.list</field>
+        <field name="model">dn.dealer.plan</field>
+        <field name="arch" type="xml">
+            <list string="Dealer Plans" editable="bottom"
+                  decoration-success="percent &gt;= 100" decoration-warning="percent &lt; 70">
+                <field name="dealer_id" options="{'no_create': True}"/>
+                <field name="tier_id"/>
+                <field name="region_ids" widget="many2many_tags" optional="show"/>
+                <field name="year" options="{'enable_formatting': false}"/>
+                <field name="quarter"/>
+                <field name="amount_plan" sum="Total"/>
+                <field name="amount_fact"/>
+                <field name="percent" widget="progressbar"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="dn_plan_search" model="ir.ui.view">
+        <field name="name">dn.dealer.plan.search</field>
+        <field name="model">dn.dealer.plan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="dealer_id"/>
+                <field name="year"/>
+                <group>
+                    <filter name="group_quarter" string="Quarter" context="{'group_by': 'quarter'}"/>
+                    <filter name="group_tier" string="Tier" context="{'group_by': 'tier_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dn_plans" model="ir.actions.act_window">
+        <field name="name">Dealer Plans</field>
+        <field name="res_model">dn.dealer.plan</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Set quarterly plans for your dealers</p>
+            <p>Quarterly plan excluding VAT; the actual amount is computed from the dealer’s confirmed orders in that quarter.</p>
+        </field>
+    </record>
+
+    <record id="action_dn_dealer_orders" model="ir.actions.act_window">
+        <field name="name">Dealer Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="domain">[('partner_id.commercial_partner_id.dn_is_dealer', '=', True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No dealer orders yet</p>
+            <p>A dealer order takes its prices from the pricelist of the dealer’s tier.</p>
+        </field>
+    </record>
+
+    <record id="dn_consignment_quant_list" model="ir.ui.view">
+        <field name="name">stock.quant.list.dn.consignment</field>
+        <field name="model">stock.quant</field>
+        <field name="arch" type="xml">
+            <list string="Consignment" create="0" edit="0">
+                <field name="location_id" string="Dealer (consignment location)"/>
+                <field name="product_id"/>
+                <field name="lot_id" optional="show"/>
+                <field name="quantity" sum="Total"/>
+                <field name="product_uom_id" string="UoM"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dn_consignment" model="ir.actions.act_window">
+        <field name="name">Dealer Consignment</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="view_id" ref="dn_consignment_quant_list"/>
+        <field name="domain">[('location_id.location_id.name', '=', 'Consignment'), ('quantity', '!=', 0)]</field>
+        <field name="context">{'group_by': ['location_id']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No dealer consignment stock</p>
+            <p>Goods that sit at a dealer but are still ours: create a consignment location on the dealer’s form and move the goods there.</p>
+        </field>
+    </record>
+</odoo>

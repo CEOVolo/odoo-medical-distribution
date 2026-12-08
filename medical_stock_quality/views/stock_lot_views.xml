@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_lot_form_medical" model="ir.ui.view">
+        <field name="name">stock.lot.form.medical</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_med_recall" type="object" string="Recall Lot"
+                            class="btn-secondary" icon="fa-exclamation-triangle"
+                            groups="medical_stock_quality.group_med_quality"/>
+                </header>
+            </xpath>
+            <xpath expr="//field[@name='expiration_date']" position="before">
+                <field name="med_production_date"/>
+            </xpath>
+            <xpath expr="//field[@name='expiration_date']" position="after">
+                <field name="med_residual_days" invisible="not expiration_date"/>
+                <field name="med_residual_pct" invisible="not expiration_date"/>
+                <field name="med_storage_summary" invisible="not med_storage_summary"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_lot_list_medical" model="ir.ui.view">
+        <field name="name">stock.lot.list.medical</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="med_residual_pct" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

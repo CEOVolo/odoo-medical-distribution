@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_med_product_document_user,med.product.document.user,model_med_product_document,base.group_user,1,0,0,0
+access_med_product_document_quality,med.product.document.quality,model_med_product_document,group_med_quality,1,1,1,1
+access_med_product_document_stock_manager,med.product.document.stock_manager,model_med_product_document,stock.group_stock_manager,1,1,1,1
+access_med_temperature_log_stock,med.temperature.log.stock,model_med_temperature_log,stock.group_stock_user,1,0,1,0
+access_med_temperature_log_quality,med.temperature.log.quality,model_med_temperature_log,group_med_quality,1,1,1,1
+access_med_recall_user,med.recall.user,model_med_recall,base.group_user,1,0,0,0
+access_med_recall_quality,med.recall.quality,model_med_recall,group_med_quality,1,1,1,1
+access_med_recall_line_user,med.recall.line.user,model_med_recall_line,base.group_user,1,0,0,0
+access_med_recall_line_quality,med.recall.line.quality,model_med_recall_line,group_med_quality,1,1,1,1
+access_med_recall_wizard_quality,med.recall.wizard.quality,model_med_recall_wizard,group_med_quality,1,1,1,1
